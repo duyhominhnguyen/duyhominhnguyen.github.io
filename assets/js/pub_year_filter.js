@@ -5,7 +5,7 @@
 // "selected papers" section) by reading the year straight out of each
 // entry's .periodical text.
 //
-// Add data-default-year="2026" on the placeholder div to have that year
+// Add data-default-year="2027" (any year) on the placeholder div to have that year
 // selected by default instead of "All" (falls back to "All" if that year
 // isn't found among the actual entries).
 (function () {
@@ -76,6 +76,29 @@
     });
 
     var yearHeadings = container.querySelectorAll("h2.bibliography");
+
+    // For flat (non-grouped) lists such as the About page's selected papers,
+    // jekyll-scholar renders entries in papers.bib file order. Re-order them
+    // newest-year-first here so a new paper (e.g. a 2027 one) shows up in the
+    // right place no matter where it was added in papers.bib. The sort is
+    // stable, so your hand-picked order *within* a year is preserved.
+    if (!yearHeadings.length) {
+      entries = entries
+        .map(function (e, i) {
+          return { e: e, i: i };
+        })
+        .sort(function (a, b) {
+          var ya = a.e.year ? parseInt(a.e.year, 10) : -1;
+          var yb = b.e.year ? parseInt(b.e.year, 10) : -1;
+          return yb - ya || a.i - b.i;
+        })
+        .map(function (x) {
+          return x.e;
+        });
+      entries.forEach(function (e) {
+        e.el.parentNode.appendChild(e.el);
+      });
+    }
 
     // For flat (non-grouped) lists, insert a faded year marker before the
     // first paper of each year so the "All" view still shows year sections.
